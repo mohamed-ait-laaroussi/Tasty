@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizza Tasty — Pizzeria au Feu de Bois</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          char: '#241812',
+          char2: '#33231A',
+          cream: '#F7EEDD',
+          ember: '#D9481F',
+          ember2: '#B23716',
+          gold: '#C99A3A',
+          ink: '#241812'
+        },
+        fontFamily: {
+          display: ["'DM Serif Display'", 'serif'],
+          body: ["Inter", 'system-ui', 'sans-serif']
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, sans-serif; }
+  .font-display { font-family: 'DM Serif Display', serif; }
+  .texture-wood {
+    background-image: repeating-linear-gradient(115deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 6px);
+  }
+  .flame-underline { position: relative; }
+  .flame-underline::after {
+    content: ''; position: absolute; left: 0; bottom: -6px; height: 3px; width: 48px;
+    background: linear-gradient(90deg, #D9481F, #C99A3A);
+    border-radius: 2px;
+  }
+  .menu-tab.active { background: #241812; color: #F7EEDD; }
+  .menu-panel { display: none; }
+  .menu-panel.active { display: grid; }
+  .zone-tag { transition: transform .15s ease; }
+  .zone-tag:hover { transform: translateY(-2px); }
+</style>
+</head>
+<body class="bg-cream text-char">
+
+<!-- BANDEAU ANNONCE -->
+<div class="bg-char text-cream text-xs sm:text-sm">
+  <div class="max-w-6xl mx-auto px-5 py-2 flex flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-1">
+    <span class="flex items-center gap-1.5">
+      <svg class="w-3.5 h-3.5 text-ember" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2c-1 3-4 4-4 8a4 4 0 0 0 8 0c0-1-.3-2-1-3 1 .3 2 1.2 2 3a5 5 0 0 1-10 0c0-4 3-6 4-9 .3 1 .6 1.6 1 1z"/></svg>
+      100% cuisson au feu de bois — jamais au gaz
+    </span>
+    <span class="opacity-80">Ouvert tous les jours · 11h–23h</span>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-char/10">
+  <div class="max-w-6xl mx-auto px-5 py-4 flex items-center gap-6">
+    <a href="#accueil" class="flex items-center gap-2 shrink-0">
+      <div class="w-10 h-10 rounded-full bg-char flex items-center justify-center">
+        <svg class="w-5 h-5 text-ember" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2c-1 3-4 4-4 8a4 4 0 0 0 8 0c0-1-.3-2-1-3 1 .3 2 1.2 2 3a5 5 0 0 1-10 0c0-4 3-6 4-9 .3 1 .6 1.6 1 1z"/></svg>
+      </div>
+      <span class="font-display text-2xl leading-none">Pizza Tasty</span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-7 text-sm font-medium ml-4">
+      <a href="#accueil" class="hover:text-ember transition-colors">Accueil</a>
+      <a href="#services" class="hover:text-ember transition-colors">Services</a>
+      <a href="#menu" class="hover:text-ember transition-colors">Menu</a>
+      <a href="#bois" class="hover:text-ember transition-colors">Notre four</a>
+      <a href="#livraison" class="hover:text-ember transition-colors">Livraison</a>
+      <a href="#contact" class="hover:text-ember transition-colors">Contact</a>
+    </nav>
+
+    <a href="#contact" class="ml-auto hidden sm:inline-flex items-center gap-2 bg-ember hover:bg-ember2 text-white text-sm font-semibold px-4 py-2.5 rounded-full transition-colors">
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.5 3.5A11 11 0 0 0 3.6 17L2 22l5.2-1.6a11 11 0 0 0 13.3-16zM12 20a9 9 0 0 1-4.6-1.3l-.3-.2-3 1 1-2.9-.2-.3A9 9 0 1 1 12 20z"/></svg>
+      Commander
+    </a>
+
+    <button id="menuBtn" class="md:hidden ml-auto p-2" aria-label="Ouvrir le menu">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+
+  <div id="mobileMenu" class="hidden md:hidden border-t border-char/10 bg-cream">
+    <nav class="flex flex-col px-5 py-3 gap-3 text-sm font-medium">
+      <a href="#accueil" class="py-1">Accueil</a>
+      <a href="#services" class="py-1">Services</a>
+      <a href="#menu" class="py-1">Menu</a>
+      <a href="#bois" class="py-1">Notre four</a>
+      <a href="#livraison" class="py-1">Livraison</a>
+      <a href="#contact" class="py-1">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="accueil" class="relative">
+  <div class="absolute inset-0">
+    <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=1600&q=80" class="w-full h-full object-cover" alt="Pizza cuite au feu de bois">
+    <div class="absolute inset-0 bg-gradient-to-t from-char via-char/80 to-char/40"></div>
+  </div>
+  <div class="relative max-w-6xl mx-auto px-5 py-24 md:py-36 text-cream">
+    <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-gold bg-char/50 border border-gold/30 px-3 py-1.5 rounded-full">
+      <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2c-1 3-4 4-4 8a4 4 0 0 0 8 0c0-1-.3-2-1-3 1 .3 2 1.2 2 3a5 5 0 0 1-10 0c0-4 3-6 4-9 .3 1 .6 1.6 1 1z"/></svg>
+      Cuisson traditionnelle au bois
+    </span>
+    <h1 class="font-display text-4xl sm:text-5xl md:text-6xl mt-5 max-w-2xl leading-tight">
+      La vraie pizza napolitaine, cuite au feu de bois
+    </h1>
+    <p class="mt-5 max-w-xl text-cream/85 text-base sm:text-lg">
+      Chez Pizza Tasty, rien ne passe au gaz. Nos pizzas, paninis et calzones cuisent dans notre four
+      à bois d'olivier, comme le veut la tradition — sur place, à emporter ou livrés chez toi.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="#menu" class="bg-ember hover:bg-ember2 text-white text-sm font-semibold px-6 py-3 rounded-full transition-colors">Voir le menu</a>
+      <a href="#livraison" class="bg-cream/10 hover:bg-cream/20 border border-cream/30 text-cream text-sm font-semibold px-6 py-3 rounded-full transition-colors">Vérifier ma zone de livraison</a>
+    </div>
+  </div>
+</section>
+
+<!-- POURQUOI NOUS -->
+<section class="max-w-6xl mx-auto px-5 py-16">
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="rounded-2xl border border-char/10 bg-white p-6">
+      <svg class="w-7 h-7 text-ember" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2c-1 3-4 4-4 8a4 4 0 0 0 8 0c0-1-.3-2-1-3 1 .3 2 1.2 2 3a5 5 0 0 1-10 0c0-4 3-6 4-9 .3 1 .6 1.6 1 1z"/></svg>
+      <p class="font-semibold mt-3">100% au feu de bois</p>
+      <p class="text-sm text-char/60 mt-1.5">Aucune plaque à gaz chez nous : tout cuit sur braises, pour une vraie saveur fumée.</p>
+    </div>
+    <div class="rounded-2xl border border-char/10 bg-white p-6">
+      <svg class="w-7 h-7 text-ember" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/></svg>
+      <p class="font-semibold mt-3">Ingrédients frais</p>
+      <p class="text-sm text-char/60 mt-1.5">Approvisionnement quotidien : viandes, légumes et pains livrés chaque matin.</p>
+    </div>
+    <div class="rounded-2xl border border-char/10 bg-white p-6">
+      <svg class="w-7 h-7 text-ember" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13l1-5a2 2 0 0 1 2-2h6l2 4h4a2 2 0 0 1 2 2v4M3 13v3a1 1 0 0 0 1 1h1m0 0a2 2 0 1 0 4 0m-4 0h9m0 0a2 2 0 1 0 4 0m-4 0h2a1 1 0 0 0 1-1v-3"/></svg>
+      <p class="font-semibold mt-3">Livraison rapide</p>
+      <p class="text-sm text-char/60 mt-1.5">Livré chaud en 25-40 min dans toute notre zone de livraison.</p>
+    </div>
+    <div class="rounded-2xl border border-char/10 bg-white p-6">
+      <svg class="w-7 h-7 text-ember" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 0 0-3-3.87M9 20H4v-2a4 4 0 0 1 3-3.87m5-3.13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm6 0a4 4 0 1 0-1-7.87"/></svg>
+      <p class="font-semibold mt-3">Événementiel</p>
+      <p class="text-sm text-char/60 mt-1.5">Traiteur pour anniversaires, bureaux et fêtes — devis sur mesure.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="bg-char2 text-cream py-16">
+  <div class="max-w-6xl mx-auto px-5">
+    <span class="text-xs font-semibold uppercase tracking-widest text-gold">Nos services</span>
+    <h2 class="font-display text-3xl sm:text-4xl mt-2 flame-underline inline-block">Tous les services du snack</h2>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-10">
+      <div class="rounded-2xl bg-char/60 border border-cream/10 p-6">
+        <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+        <p class="font-semibold mt-3">Sur place</p>
+        <p class="text-sm text-cream/60 mt-1.5">Salle chaleureuse, 30 places, ambiance feu de bois.</p>
+      </div>
+      <div class="rounded-2xl bg-char/60 border border-cream/10 p-6">
+        <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7h-9M14 17H5M6 10l-3-3 3-3M18 20l3-3-3-3"/></svg>
+        <p class="font-semibold mt-3">À emporter</p>
+        <p class="text-sm text-cream/60 mt-1.5">Commande par téléphone, prête en 15 min en moyenne.</p>
+      </div>
+      <div class="rounded-2xl bg-char/60 border border-cream/10 p-6">
+        <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13l1-5a2 2 0 0 1 2-2h6l2 4h4a2 2 0 0 1 2 2v4M3 13v3a1 1 0 0 0 1 1h1m0 0a2 2 0 1 0 4 0m-4 0h9m0 0a2 2 0 1 0 4 0m-4 0h2a1 1 0 0 0 1-1v-3"/></svg>
+        <p class="font-semibold mt-3">Livraison à domicile</p>
+        <p class="text-sm text-cream/60 mt-1.5">Livrée chaude dans notre zone dédiée, voir ci-dessous.</p>
+      </div>
+      <div class="rounded-2xl bg-char/60 border border-cream/10 p-6">
+        <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 0 0-3-3.87M9 20H4v-2a4 4 0 0 1 3-3.87m5-3.13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm6 0a4 4 0 1 0-1-7.87"/></svg>
+        <p class="font-semibold mt-3">Traiteur événements</p>
+        <p class="text-sm text-cream/60 mt-1.5">Buffet pizzas pour tous types d'événements, sur devis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu" class="max-w-6xl mx-auto px-5 py-16">
+  <span class="text-xs font-semibold uppercase tracking-widest text-ember">Notre carte</span>
+  <h2 class="font-display text-3xl sm:text-4xl mt-2 flame-underline inline-block">Le menu</h2>
+  <p class="text-sm text-char/50 mt-4">Clique sur ▶ sur une pizza ou un panini pour voir sa préparation en vidéo.</p>
+
+  <div class="flex gap-2 mt-8 overflow-x-auto pb-1">
+    <button class="menu-tab active shrink-0 text-sm font-semibold px-4 py-2 rounded-full border border-char/15" data-tab="sandwichs">Pizzas classiques</button>
+    <button class="menu-tab shrink-0 text-sm font-semibold px-4 py-2 rounded-full border border-char/15" data-tab="grillades">Pizzas spéciales</button>
+    <button class="menu-tab shrink-0 text-sm font-semibold px-4 py-2 rounded-full border border-char/15" data-tab="paninis">Paninis &amp; Calzones</button>
+    <button class="menu-tab shrink-0 text-sm font-semibold px-4 py-2 rounded-full border border-char/15" data-tab="boissons">Boissons &amp; Desserts</button>
+  </div>
+
+  <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5 menu-panel active" id="panel-sandwichs">
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="relative aspect-[4/3] bg-char/5 media-box" data-video="https://assets.mixkit.co/videos/44001/44001-360.mp4">
+        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700&q=80" class="w-full h-full object-cover media-img" alt="Pizza Margherita">
+        <button class="media-play absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/35 transition-colors" aria-label="Voir la vidéo de préparation">
+          <span class="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center shadow">
+            <svg class="w-4 h-4 text-char ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Pizza Margherita</p><span class="font-semibold text-ember">45 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Sauce tomate maison, mozzarella, basilic frais, cuite au four à bois.</p>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="relative aspect-[4/3] bg-char/5 media-box" data-video="https://assets.mixkit.co/videos/42477/42477-360.mp4">
+        <img src="https://images.unsplash.com/photo-1571997478779-2adcbbe9ab2f?w=700&q=80" class="w-full h-full object-cover media-img" alt="Pizza Regina">
+        <button class="media-play absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/35 transition-colors" aria-label="Voir la vidéo de préparation">
+          <span class="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center shadow">
+            <svg class="w-4 h-4 text-char ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Pizza Regina</p><span class="font-semibold text-ember">55 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Tomate, mozzarella, jambon de dinde, champignons frais.</p>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="relative aspect-[4/3] bg-char/5 media-box" data-video="https://assets.mixkit.co/videos/42475/42475-360.mp4">
+        <img src="https://images.unsplash.com/photo-1548369937-47519962c11a?w=700&q=80" class="w-full h-full object-cover media-img" alt="Pizza Quatre Fromages">
+        <button class="media-play absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/35 transition-colors" aria-label="Voir la vidéo de préparation">
+          <span class="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center shadow">
+            <svg class="w-4 h-4 text-char ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Pizza Quatre Fromages</p><span class="font-semibold text-ember">58 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Mozzarella, chèvre, bleu, parmesan, croûte gonflée au feu de bois.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-8 hidden grid sm:grid-cols-2 lg:grid-cols-3 gap-5 menu-panel" id="panel-grillades">
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="relative aspect-[4/3] bg-char/5 media-box" data-video="https://assets.mixkit.co/videos/32415/32415-360.mp4">
+        <img src="https://images.unsplash.com/photo-1594007654729-407eedc4be65?w=700&q=80" class="w-full h-full object-cover media-img" alt="Pizza Tasty Signature">
+        <button class="media-play absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/35 transition-colors" aria-label="Voir la cuisson au four à bois">
+          <span class="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center shadow">
+            <svg class="w-4 h-4 text-char ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Pizza Tasty Signature</p><span class="font-semibold text-ember">72 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Poulet grillé au bois, poivrons confits, oignons caramélisés, sauce fromagère.</p>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="relative aspect-[4/3] bg-char/5 media-box" data-video="https://assets.mixkit.co/videos/42474/42474-360.mp4">
+        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=700&q=80" class="w-full h-full object-cover media-img" alt="Pizza Merguez">
+        <button class="media-play absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/35 transition-colors" aria-label="Voir la vidéo de préparation">
+          <span class="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center shadow">
+            <svg class="w-4 h-4 text-char ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Pizza Merguez</p><span class="font-semibold text-ember">65 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Merguez grillées au feu de bois, poivrons, oignons rouges, harissa maison.</p>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="relative aspect-[4/3] bg-char/5 media-box" data-video="https://assets.mixkit.co/videos/21091/21091-360.mp4">
+        <img src="https://images.unsplash.com/photo-1601924582970-9238bcb495d9?w=700&q=80" class="w-full h-full object-cover media-img" alt="Pizza Fruits de Mer">
+        <button class="media-play absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/35 transition-colors" aria-label="Voir la cuisson au four">
+          <span class="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center shadow">
+            <svg class="w-4 h-4 text-char ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Pizza Fruits de Mer</p><span class="font-semibold text-ember">85 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Crevettes, calamars, sauce tomate légère, ail et persil, cuite au bois d'olivier.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-8 hidden grid sm:grid-cols-2 lg:grid-cols-3 gap-5 menu-panel" id="panel-paninis">
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="relative aspect-[4/3] bg-char/5 media-box" data-video="https://assets.mixkit.co/videos/48352/48352-360.mp4">
+        <img src="https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=700&q=80" class="w-full h-full object-cover media-img" alt="Panini poulet fumé">
+        <button class="media-play absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/35 transition-colors" aria-label="Voir la vidéo de préparation">
+          <span class="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center shadow">
+            <svg class="w-4 h-4 text-char ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Panini poulet fumé</p><span class="font-semibold text-ember">30 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Poulet grillé au bois, fromage fondu, tomates confites.</p>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="relative aspect-[4/3] bg-char/5 media-box" data-video="https://assets.mixkit.co/videos/26703/26703-360.mp4">
+        <img src="https://images.unsplash.com/photo-1509722747041-616f39b57569?w=700&q=80" class="w-full h-full object-cover media-img" alt="Calzone jambon-fromage">
+        <button class="media-play absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/35 transition-colors" aria-label="Voir la vidéo de préparation">
+          <span class="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center shadow">
+            <svg class="w-4 h-4 text-char ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Calzone jambon-fromage</p><span class="font-semibold text-ember">48 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Pizza fermée garnie, cuite au four à bois, croûte dorée et moelleuse.</p>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="relative aspect-[4/3] bg-char/5 media-box" data-video="https://assets.mixkit.co/videos/3069/3069-360.mp4">
+        <img src="https://images.unsplash.com/photo-1481070555726-6be81fbaf83b?w=700&q=80" class="w-full h-full object-cover media-img" alt="Panini végétarien grillé">
+        <button class="media-play absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/35 transition-colors" aria-label="Voir la vidéo de préparation">
+          <span class="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center shadow">
+            <svg class="w-4 h-4 text-char ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Panini végétarien grillé</p><span class="font-semibold text-ember">26 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Légumes de saison grillés au feu de bois, chèvre, miel.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-8 hidden grid sm:grid-cols-2 lg:grid-cols-3 gap-5 menu-panel" id="panel-boissons">
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="aspect-[4/3] bg-char/5">
+        <img src="https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=700&q=80" class="w-full h-full object-cover" alt="Jus d'orange pressé">
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Jus d'orange pressé</p><span class="font-semibold text-ember">15 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Pressé minute, sans sucre ajouté.</p>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="aspect-[4/3] bg-char/5">
+        <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=700&q=80" class="w-full h-full object-cover" alt="Thé à la menthe">
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Thé à la menthe</p><span class="font-semibold text-ember">10 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Servi traditionnel, à la menthe fraîche.</p>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-char/10 bg-white overflow-hidden flex flex-col">
+      <div class="aspect-[4/3] bg-char/5">
+        <img src="https://images.unsplash.com/photo-1568571780765-9276235a458a?w=700&q=80" class="w-full h-full object-cover" alt="Tarte aux pommes maison">
+      </div>
+      <div class="p-5 flex flex-col">
+        <div class="flex justify-between items-start"><p class="font-semibold">Tarte aux pommes maison</p><span class="font-semibold text-ember">18 DH</span></div>
+        <p class="text-sm text-char/60 mt-1.5">Préparée chaque jour, cuisson au four à bois.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NOTRE FOUR À BOIS -->
+<section id="bois" class="bg-char text-cream">
+  <div class="max-w-6xl mx-auto px-5 py-16 grid md:grid-cols-2 gap-10 items-center">
+    <div class="rounded-2xl overflow-hidden aspect-[4/3]">
+      <img src="https://images.unsplash.com/photo-1594007654729-407eedc4be65?w=900&q=80" class="w-full h-full object-cover" alt="Four à pizza traditionnel au bois">
+    </div>
+    <div>
+      <span class="text-xs font-semibold uppercase tracking-widest text-gold">Notre engagement</span>
+      <h2 class="font-display text-3xl sm:text-4xl mt-2">Ici, la pizza cuit au bois — jamais au gaz</h2>
+      <p class="mt-4 text-cream/75 text-sm leading-relaxed">
+        Depuis notre ouverture, nous avons fait un choix clair : aucun four à gaz chez Pizza Tasty.
+        Toutes nos pizzas, paninis et calzones cuisent dans notre four à bois d'olivier, alimenté à la main
+        tout au long de la journée par notre équipe.
+      </p>
+      <p class="mt-3 text-cream/75 text-sm leading-relaxed">
+        Ce mode de cuisson demande plus de temps et d'attention, mais donne à chaque pizza une pâte
+        croustillante et une saveur fumée authentique qu'aucun four à gaz ne peut reproduire.
+      </p>
+      <div class="flex flex-wrap gap-3 mt-6">
+        <span class="text-xs font-semibold bg-cream/10 border border-cream/20 px-3 py-1.5 rounded-full">🔥 Braises de bois d'olivier</span>
+        <span class="text-xs font-semibold bg-cream/10 border border-cream/20 px-3 py-1.5 rounded-full">🚫 Aucune plaque à gaz</span>
+        <span class="text-xs font-semibold bg-cream/10 border border-cream/20 px-3 py-1.5 rounded-full">👨‍🍳 Cuisson surveillée en continu</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ZONE DE LIVRAISON -->
+<section id="livraison" class="max-w-6xl mx-auto px-5 py-16">
+  <span class="text-xs font-semibold uppercase tracking-widest text-ember">Livraison</span>
+  <h2 class="font-display text-3xl sm:text-4xl mt-2 flame-underline inline-block">Zone de livraison</h2>
+  <p class="text-sm text-char/60 mt-4 max-w-xl">
+    Nous livrons chaud, en 25 à 40 minutes, dans les secteurs listés ci-dessous. Commande minimum 60 DH,
+    frais de livraison selon secteur.
+  </p>
+
+  <div class="grid md:grid-cols-2 gap-8 mt-8">
+    <div>
+      <p class="text-sm font-semibold mb-3">Secteurs desservis</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="zone-tag text-sm bg-white border border-char/15 px-3 py-1.5 rounded-full">Inezgane centre</span>
+        <span class="zone-tag text-sm bg-white border border-char/15 px-3 py-1.5 rounded-full">Agadir – Founty</span>
+        <span class="zone-tag text-sm bg-white border border-char/15 px-3 py-1.5 rounded-full">Agadir – Talborjt</span>
+        <span class="zone-tag text-sm bg-white border border-char/15 px-3 py-1.5 rounded-full">Ait Melloul</span>
+        <span class="zone-tag text-sm bg-white border border-char/15 px-3 py-1.5 rounded-full">Dcheira</span>
+        <span class="zone-tag text-sm bg-white border border-char/15 px-3 py-1.5 rounded-full">Bensergao</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 mt-6">
+        <div class="rounded-xl border border-char/10 bg-white p-4 text-center">
+          <p class="font-display text-2xl text-ember">60 DH</p>
+          <p class="text-xs text-char/60 mt-1">Commande min.</p>
+        </div>
+        <div class="rounded-xl border border-char/10 bg-white p-4 text-center">
+          <p class="font-display text-2xl text-ember">10-20 DH</p>
+          <p class="text-xs text-char/60 mt-1">Frais livraison</p>
+        </div>
+        <div class="rounded-xl border border-char/10 bg-white p-4 text-center">
+          <p class="font-display text-2xl text-ember">25-40 min</p>
+          <p class="text-xs text-char/60 mt-1">Délai moyen</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-char/10 bg-white p-6">
+      <p class="text-sm font-semibold">Vérifie si on livre chez toi</p>
+      <p class="text-xs text-char/60 mt-1">Tape le nom de ton quartier ou de ta ville.</p>
+      <div class="flex gap-2 mt-4">
+        <input id="zoneInput" type="text" placeholder="Ex: Dcheira, Talborjt..." class="flex-1 border border-char/15 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ember/30">
+        <button id="zoneBtn" class="bg-ember hover:bg-ember2 text-white text-sm font-semibold px-5 py-2.5 rounded-full transition-colors">Vérifier</button>
+      </div>
+      <div id="zoneResult" class="mt-4 text-sm hidden"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TÉMOIGNAGES -->
+<section class="bg-char2 text-cream py-16">
+  <div class="max-w-6xl mx-auto px-5">
+    <span class="text-xs font-semibold uppercase tracking-widest text-gold">Avis clients</span>
+    <h2 class="font-display text-3xl sm:text-4xl mt-2">Ce qu'ils en pensent</h2>
+    <div class="grid sm:grid-cols-3 gap-5 mt-8">
+      <div class="rounded-2xl bg-char/60 border border-cream/10 p-6">
+        <div class="flex gap-0.5 text-gold mb-3">★★★★★</div>
+        <p class="text-sm text-cream/80">On sent vraiment la différence du feu de bois, le goût fumé est incomparable avec les autres snacks du coin.</p>
+        <p class="text-xs text-cream/50 mt-3">— Sanae, Agadir</p>
+      </div>
+      <div class="rounded-2xl bg-char/60 border border-cream/10 p-6">
+        <div class="flex gap-0.5 text-gold mb-3">★★★★★</div>
+        <p class="text-sm text-cream/80">Livraison rapide et toujours chaude, la Pizza Tasty Signature est devenue notre habitude du vendredi.</p>
+        <p class="text-xs text-cream/50 mt-3">— Youssef, Inezgane</p>
+      </div>
+      <div class="rounded-2xl bg-char/60 border border-cream/10 p-6">
+        <div class="flex gap-0.5 text-gold mb-3">★★★★★</div>
+        <p class="text-sm text-cream/80">Parfait pour nos événements de bureau, le service traiteur est ponctuel et les pizzas toujours excellentes.</p>
+        <p class="text-xs text-cream/50 mt-3">— Karim, Ait Melloul</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="max-w-6xl mx-auto px-5 py-16 grid md:grid-cols-2 gap-10">
+  <div>
+    <span class="text-xs font-semibold uppercase tracking-widest text-ember">Nous trouver</span>
+    <h2 class="font-display text-3xl sm:text-4xl mt-2">Contact &amp; horaires</h2>
+    <div class="flex flex-col gap-4 mt-6">
+      <div class="flex items-center gap-3 text-sm">
+        <div class="w-9 h-9 rounded-full bg-white border border-char/10 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-ember" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 0 1 2-2h2l2 5-2 1a11 11 0 0 0 5 5l1-2 5 2v2a2 2 0 0 1-2 2A16 16 0 0 1 3 5z"/></svg>
+        </div>
+        06 12 34 56 78
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <div class="w-9 h-9 rounded-full bg-white border border-char/10 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-ember" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
+        </div>
+        Avenue Hassan II, Inezgane
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <div class="w-9 h-9 rounded-full bg-white border border-char/10 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-ember" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 3"/></svg>
+        </div>
+        Tous les jours, 11h – 23h
+      </div>
+    </div>
+    <a href="#" class="mt-6 inline-flex items-center gap-2 bg-ember hover:bg-ember2 text-white text-sm font-semibold px-6 py-3 rounded-full transition-colors">
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.5 3.5A11 11 0 0 0 3.6 17L2 22l5.2-1.6a11 11 0 0 0 13.3-16zM12 20a9 9 0 0 1-4.6-1.3l-.3-.2-3 1 1-2.9-.2-.3A9 9 0 1 1 12 20z"/></svg>
+      Commander sur WhatsApp
+    </a>
+  </div>
+
+  <div class="rounded-2xl border border-char/10 bg-white p-2 aspect-[4/3] flex items-center justify-center text-char/40 text-sm">
+    Emplacement de la carte (Google Maps à intégrer)
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-char text-cream/70 border-t border-cream/10">
+  <div class="max-w-6xl mx-auto px-5 py-8 flex flex-wrap items-center justify-between gap-4 text-sm">
+    <span class="font-display text-lg text-cream">Pizza Tasty</span>
+    <div class="flex gap-5">
+      <a href="#accueil" class="hover:text-cream transition-colors">Accueil</a>
+      <a href="#services" class="hover:text-cream transition-colors">Services</a>
+      <a href="#menu" class="hover:text-cream transition-colors">Menu</a>
+      <a href="#livraison" class="hover:text-cream transition-colors">Livraison</a>
+      <a href="#contact" class="hover:text-cream transition-colors">Contact</a>
+    </div>
+    <span>© 2026 Pizza Tasty — Pizzeria au feu de bois</span>
+  </div>
+</footer>
+
+<script>
+  // Menu mobile
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+  // Onglets menu
+  const tabs = document.querySelectorAll('.menu-tab');
+  const panels = document.querySelectorAll('.menu-panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Bascule image -> vidéo sur les fiches produits
+  document.querySelectorAll('.media-play').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const box = btn.closest('.media-box');
+      const videoUrl = box.dataset.video;
+      if (!videoUrl) return;
+      box.innerHTML = `<video src="${videoUrl}" class="w-full h-full object-cover" controls autoplay playsinline></video>`;
+    });
+  });
+
+  // Vérificateur de zone de livraison
+  const zones = ["inezgane", "agadir", "founty", "talborjt", "ait melloul", "dcheira", "bensergao"];
+  const zoneInput = document.getElementById('zoneInput');
+  const zoneBtn = document.getElementById('zoneBtn');
+  const zoneResult = document.getElementById('zoneResult');
+
+  function checkZone() {
+    const value = zoneInput.value.trim().toLowerCase();
+    zoneResult.classList.remove('hidden');
+    if (!value) {
+      zoneResult.textContent = "Merci de saisir un quartier ou une ville.";
+      zoneResult.className = "mt-4 text-sm text-char/60";
+      return;
+    }
+    const found = zones.some(z => value.includes(z) || z.includes(value));
+    if (found) {
+      zoneResult.textContent = "✅ Bonne nouvelle, on livre chez toi ! Commande dès maintenant.";
+      zoneResult.className = "mt-4 text-sm text-green-700 font-medium";
+    } else {
+      zoneResult.textContent = "😕 Cette zone n'est pas encore couverte. Appelle-nous pour vérifier au cas par cas.";
+      zoneResult.className = "mt-4 text-sm text-ember font-medium";
+    }
+  }
+  zoneBtn.addEventListener('click', checkZone);
+  zoneInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkZone(); });
+</script>
+
+</body>
+</html>
